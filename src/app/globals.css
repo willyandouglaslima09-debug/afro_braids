@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bordo: #5A071F;
+  --color-fogo: #FF5A1F;
+  --color-liberdade: #00563F;
+  --color-terra: #26140E;
+  --color-terra-fundo: #180C08;
+  --color-areia: #F4D0A8;
+  --color-areia-claro: #FAF0E4;
+
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-terra-fundo);
+    color: var(--color-areia);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    color: var(--color-areia);
+  }
+}
+
+/* Padrão geométrico de losangos do Hero e Cards */
+.padrao-losangos {
+  position: relative;
+  overflow: hidden;
+}
+
+.padrao-losangos::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  background-image: url("data:image/svg+xml,%3Csvg width='36' height='36' viewBox='0 0 36 36' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M18 3L33 18L18 33L3 18Z' fill='none' stroke='%23F4D0A8' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 36px 36px;
+  pointer-events: none;
+}
+
+.gradiente-fogo {
+  background: linear-gradient(155deg, #FF5A1F 0%, #9E2419 52%, #5A071F 100%);
+}
+
+.gradiente-liberdade {
+  background: linear-gradient(155deg, #007556 0%, #00563F 52%, #152B23 100%);
+}
+
+.gradiente-bordo-fogo {
+  background: linear-gradient(155deg, #5A071F 0%, #B3311D 55%, #FF5A1F 100%);
+}
+
+/* Divisor de losangos da marca */
+.grafismo-losangos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.grafismo-losangos::before,
+.grafismo-losangos::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  max-width: 110px;
+  background-color: rgba(255, 90, 31, 0.65);
+}
