@@ -8,7 +8,6 @@ import { verificarDisponibilidadeDia } from '@/lib/disponibilidade';
 import { calcularSinal } from '@/lib/dinheiro';
 import { INITIAL_CONFIG } from '@/data/mock';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Calendario } from './Calendario';
 import { PassoDados, type DadosClienteForm } from './PassoDados';
 import { PassoPix } from './PassoPix';
@@ -70,7 +69,7 @@ export function AgendamentoModal({ open, servico, onClose }: AgendamentoModalPro
         const dados = await carregarCatalogoPublico();
         if (cancelado) return;
 
-        const servicoAtualizado = dados.servicos.find((item) => item.id === servico.id && item.ativo);
+        const servicoAtualizado = dados.servicos.find((item) => item.id === servico?.id && item.ativo);
         if (!servicoAtualizado) {
           setServicoAtual(null);
           setErro('Este serviço não está disponível no catálogo neste momento. Feche a janela e atualize a página.');
