@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, LogIn, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, LogIn, ShieldCheck, Sparkles } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 
@@ -13,6 +12,7 @@ export default function AdminLoginPage() {
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [erroLogo, setErroLogo] = useState(false);
   const modoDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   async function entrar(event: React.FormEvent<HTMLFormElement>) {
@@ -36,8 +36,17 @@ export default function AdminLoginPage() {
     <main className="relative">
       <section className="overflow-hidden rounded-[2rem] border border-areia/15 bg-terra shadow-2xl shadow-black/40">
         <div className="padrao-losangos relative bg-bordo px-6 py-8 text-center sm:px-9 sm:py-10">
-          <div className="relative z-10 mx-auto flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-areia/25 bg-terra-fundo/50 p-3 shadow-xl">
-            <img src="/logo/logo-simbolo.png" alt="Símbolo Braids Afro" className="h-full w-full object-contain" />
+          <div className="relative z-10 mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-fogo/70 bg-bordo shadow-xl">
+            {!erroLogo ? (
+              <img
+                src="/logo/logo.png"
+                alt="Logo Karleane Bezerra Braids Afro"
+                onError={() => setErroLogo(true)}
+                className="h-full w-full scale-110 object-cover"
+              />
+            ) : (
+              <Sparkles className="h-9 w-9 text-fogo" aria-hidden="true" />
+            )}
           </div>
           <p className="relative z-10 mt-4 text-[9px] font-bold uppercase tracking-[0.26em] text-fogo">Área restrita</p>
           <h1 className="relative z-10 mt-1 font-display text-3xl font-bold text-areia-claro sm:text-4xl">Painel Karleane</h1>
@@ -59,10 +68,10 @@ export default function AdminLoginPage() {
             <Button type="submit" fullWidth size="lg" loading={carregando} leftIcon={<LogIn className="h-4 w-4" aria-hidden="true" />}>{modoDemo ? 'Entrar no painel de demonstração' : 'Entrar no painel'}</Button>
           </form>
 
-          <Link href="/" className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-areia/15 text-xs font-semibold text-areia/60 transition hover:border-fogo hover:text-areia"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para a vitrine</Link>
+          <a href="/" className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-areia/15 text-xs font-semibold text-areia/60 transition hover:border-fogo hover:text-areia"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para a vitrine</a>
         </div>
       </section>
-      <p className="mt-5 text-center text-[10px] tracking-wide text-areia/35">Karleane Bezerra Braids Afro · Palmas/TO</p>
+      <p className="mt-5 text-center text-[10px] tracking-wide text-areia/35">Karleane Bezerra Braids Afro · Miracema do Tocantins/TO</p>
     </main>
   );
 }
