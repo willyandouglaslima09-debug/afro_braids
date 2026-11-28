@@ -1,4 +1,217 @@
-return (
+'use client';
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { CalendarDays, Check, ChevronLeft, X } from 'lucide-react';
+import type { ConfiguracaoStudio, Servico, SlotOcupado, Turno } from '@/types';
+import { carregarCatalogoPublico, criarPreAgendamento } from '@/lib/repositorio';
+import { verificarDisponibilidadeDia } from '@/lib/disponibilidade';
+import { calcularSinal } from '@/lib/dinheiro';
+import { INITIAL_CONFIG } from '@/data/mock';
+import { Button } from '@/components/ui/Button';
+import { Calendario } from './Calendario';
+import { PassoDados, type DadosClienteForm } from './PassoDados';
+import { PassoPix } from './PassoPix';
+
+export interface AgendamentoModalProps {
+  open: boolean;
+  servico: Servico | null;
+  onClose: () => void;
+}
+
+const PASSOS = [
+  { numero: 1, titulo: 'Data e turno' },
+  { numero: 2, titulo: 'Seus dados' },
+  { numero: 3, titulo: 'Pix' },
+] as const;
+
+const DADOS_VAZIOS: DadosClienteForm = {
+  clienteNome: '',
+  clienteWhatsapp: '',
+  corFibra: 'Preto 1',
+  consentimentoLgpd: false,
+};
+
+export function AgendamentoModal({ open, servico, onClose }: AgendamentoModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const salvandoRef = useRef(false);
+  const [etapa, setEtapa] = useState<1 | 2 | 3>(1);
+  const [servicoAtual, setServicoAtual] = useState<Servico | null>(servico);
+  const [config, setConfig] = useState<ConfiguracaoStudio>(INITIAL_CONFIG);
+  const [slotsOcupados, setSlotsOcupados] = useState<SlotOcupado[]>([]);
+  const [dataSelecionada, setDataSelecionada] = useState<string | null>(null);
+  const [turnoSelecionado, setTurnoSelecionado] = useState<Turno | null>(null);
+  const [dadosCliente, setDadosCliente] = useState<DadosClienteForm>(DADOS_VAZIOS);
+  const [carregandoCatalogo, setCarregandoCatalogo] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const handleClose = useCallback(() => {
+    if (salvandoRef.current) return;
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!open || !servico) return;
+
+    let cancelado = false;
+    setEtapa(1);
+    setServicoAtual(servico);
+    setConfig(INITIAL_CONFIG);
+    setSlotsOcupados([]);
+    setDataSelecionada(null);
+    setTurnoSelecionado(null);
+    setDadosCliente(DADOS_VAZIOS);
+    setErro(null);
+    setCarregandoCatalogo(true);
+
+    async function carregarDadosIniciais() {
+      try {
+        const dados = await carregarCatalogoPublico();
+        if (cancelado) return;
+
+        const servicoAtualizado = dados.servicos.find((item) => item.id === servico?.id && item.ativo);
+        if (!servicoAtualizado) {
+          setServicoAtual(null);
+          setErro('Este serviço não está disponível no catálogo neste momento. Feche a janela e atualize a página.');
+          return;
+        }
+
+        setServicoAtual(servicoAtualizado);
+        setConfig(dados.config || INITIAL_CONFIG);
+        setSlotsOcupados(dados.slotsOcupados || []);
+      } catch {
+        if (!cancelado) {
+          setErro('Não foi possível carregar a agenda agora. Tente novamente.');
+        }
+      } finally {
+        if (!cancelado) setCarregandoCatalogo(false);
+      }
+    }
+
+    void carregarDadosIniciais();
+    return () => {
+      cancelado = true;
+    };
+  }, [open, servico?.id]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const elementoAnterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const frame = window.requestAnimationFrame(() => {
+      const primeiroControle = dialogRef.current?.querySelector<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      primeiroControle?.focus();
+    });
+
+    function controlarTeclado(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        handleClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focaveis = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((elemento) => elemento.offsetParent !== null);
+
+      if (focaveis.length === 0) return;
+      const primeiro = focaveis[0];
+      const ultimo = focaveis[focaveis.length - 1];
+
+      if (event.shiftKey && document.activeElement === primeiro) {
+        event.preventDefault();
+        ultimo.focus();
+      } else if (!event.shiftKey && document.activeElement === ultimo) {
+        event.preventDefault();
+        primeiro.focus();
+      }
+    }
+
+    document.addEventListener('keydown', controlarTeclado);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', controlarTeclado);
+      document.body.style.overflow = overflowAnterior;
+      elementoAnterior?.focus();
+    };
+  }, [open, handleClose]);
+
+  function selecionarDataEturno(dataISO: string, turno: Turno) {
+    setDataSelecionada(dataISO);
+    setTurnoSelecionado(turno);
+    setErro(null);
+  }
+
+  async function handleAvancarDados(dados: DadosClienteForm) {
+    if (!servicoAtual || !dataSelecionada || !turnoSelecionado || salvandoRef.current) return;
+
+    salvandoRef.current = true;
+    setSalvando(true);
+    setErro(null);
+
+    try {
+      const agendaAtualizada = await carregarCatalogoPublico();
+      const statusAtual = verificarDisponibilidadeDia(
+        dataSelecionada,
+        servicoAtual.tipo_bloqueio,
+        agendaAtualizada.slotsOcupados
+      );
+
+      if (!statusAtual.disponivel || !statusAtual.turnosLivres.includes(turnoSelecionado)) {
+        setSlotsOcupados(agendaAtualizada.slotsOcupados);
+        setErro('Esse período acabou de ser ocupado. Escolha outra data ou turno no calendário.');
+        setEtapa(1);
+        setDataSelecionada(null);
+        setTurnoSelecionado(null);
+        return;
+      }
+
+      const valorSinal = calcularSinal(servicoAtual.preco_total);
+      const resultado = await criarPreAgendamento({
+        servico_id: servicoAtual.id,
+        cliente_nome: dados.clienteNome,
+        cliente_whatsapp: dados.clienteWhatsapp,
+        cor_fibra: dados.corFibra,
+        data_agendamento: dataSelecionada,
+        turno: turnoSelecionado,
+        valor_total: servicoAtual.preco_total,
+        valor_sinal: valorSinal,
+      });
+
+      if (!resultado.ok) {
+        setErro(resultado.erro || 'Não foi possível registrar seu pré-agendamento. Tente novamente.');
+        return;
+      }
+
+      setDadosCliente(dados);
+      setConfig(agendaAtualizada.config || config);
+      setSlotsOcupados([
+        ...agendaAtualizada.slotsOcupados,
+        { data: dataSelecionada, turno: turnoSelecionado, origem: 'AGENDAMENTO' },
+      ]);
+      setEtapa(3);
+    } catch (error) {
+      const mensagem = error instanceof Error ? error.message : 'Ocorreu um erro ao registrar sua pré-reserva.';
+      setErro(mensagem);
+    } finally {
+      salvandoRef.current = false;
+      setSalvando(false);
+    }
+  }
+
+  if (!open || !servico) return null;
+
+  const tituloServico = servicoAtual ? `${servicoAtual.nome} — ${servicoAtual.variacao}` : `${servico.nome} — ${servico.variacao}`;
+
+  return (
     <div
       className="fixed inset-0 z-[100] flex items-end justify-center bg-black/75 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onMouseDown={(event) => {
@@ -143,3 +356,4 @@ return (
       </div>
     </div>
   );
+}
