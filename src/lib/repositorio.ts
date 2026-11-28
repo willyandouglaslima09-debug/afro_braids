@@ -29,6 +29,18 @@ function lerLocal<T>(chave: string, fallback: T): T {
   }
 }
 
+function normalizarConfig(dados?: Partial<ConfiguracaoStudio> | null): ConfiguracaoStudio {
+  return {
+    ...INITIAL_CONFIG,
+    ...(dados || {}),
+    whatsapp: dados?.whatsapp || INITIAL_CONFIG.whatsapp || '',
+    chave_pix: dados?.chave_pix || INITIAL_CONFIG.chave_pix || '',
+    tipo_chave_pix: dados?.tipo_chave_pix || INITIAL_CONFIG.tipo_chave_pix || 'TELEFONE',
+    nome_recebedor: dados?.nome_recebedor || INITIAL_CONFIG.nome_recebedor || 'Karleane Bezerra',
+    cidade_recebedor: dados?.cidade_recebedor || INITIAL_CONFIG.cidade_recebedor || 'Miracema do Tocantins',
+  };
+}
+
 export async function carregarCatalogoPublico(): Promise<{
   categorias: Categoria[];
   servicos: Servico[];
@@ -41,16 +53,23 @@ export async function carregarCatalogoPublico(): Promise<{
     const [catRes, srvRes, cfgRes, dispRes] = await Promise.all([
       supabase.from('categorias').select('*').eq('ativo', true).order('ordem'),
       supabase.from('servicos').select('*').eq('ativo', true),
-      supabase.from('configuracoes').select('*').eq('id', 1).single(),
+      supabase.from('configuracoes').select('*').eq('id', 1).maybeSingle(),
       supabase.from('disponibilidade_publica').select('*'),
     ]);
 
     if (!catRes.error && !srvRes.error) {
+      const categoriasAtivas = (catRes.data && catRes.data.length > 0 ? catRes.data : SEED_CATEGORIAS)
+        .filter((categoria) => categoria.ativo);
+      const servicosAtivos = (srvRes.data && srvRes.data.length > 0 ? srvRes.data : SEED_SERVICOS)
+        .filter((servico) => servico.ativo);
+
       return {
-        categorias: (catRes.data || SEED_CATEGORIAS).filter((categoria) => categoria.ativo),
-        servicos: (srvRes.data || SEED_SERVICOS).filter((servico) => servico.ativo),
-        config: (cfgRes.data || INITIAL_CONFIG) as ConfiguracaoStudio,
-        slotsOcupados: (dispRes.data as SlotOcupado[]) || [],
+        categorias: categoriasAtivas,
+        servicos: servicosAtivos,
+        config: normalizarConfig(cfgRes.data),
+        slotsOcupados: !dispRes.error && Array.isArray(dispRes.data)
+          ? (dispRes.data as SlotOcupado[])
+          : [],
       };
     }
   }
@@ -58,7 +77,7 @@ export async function carregarCatalogoPublico(): Promise<{
   // Fallback local/demo compartilhado com o painel administrativo.
   const agsLocal = lerLocal<Agendamento[]>(LS_KEY_AGENDAMENTOS, SEED_AGENDAMENTOS_DEMO);
   const bloqsLocal = lerLocal<BloqueioAgenda[]>(LS_KEY_BLOQUEIOS, []);
-  const cfgLocal = lerLocal<ConfiguracaoStudio>(LS_KEY_CONFIG, INITIAL_CONFIG);
+  const cfgLocal = normalizarConfig(lerLocal<ConfiguracaoStudio>(LS_KEY_CONFIG, INITIAL_CONFIG));
   const servicosLocal = lerLocal<Servico[]>(LS_KEY_SERVICOS, SEED_SERVICOS);
 
   const duasHorasAtras = Date.now() - 2 * 60 * 60 * 1000;
