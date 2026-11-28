@@ -30,17 +30,16 @@ function lerLocal<T>(chave: string, fallback: T): T {
 }
 
 function normalizarConfig(dados?: Partial<ConfiguracaoStudio> | null): ConfiguracaoStudio {
-  const resultado: ConfiguracaoStudio = { ...INITIAL_CONFIG };
-  if (!dados) return resultado;
+  if (!dados) return { ...INITIAL_CONFIG };
 
-  for (const chave of Object.keys(INITIAL_CONFIG) as Array<keyof ConfiguracaoStudio>) {
-    const valor = dados[chave];
-    if (valor !== null && valor !== undefined) {
-      (resultado as Record<string, unknown>)[chave] = valor;
-    }
-  }
+  const limpos = Object.fromEntries(
+    Object.entries(dados).filter(([, valor]) => valor !== null && valor !== undefined)
+  ) as Partial<ConfiguracaoStudio>;
 
-  return resultado;
+  return {
+    ...INITIAL_CONFIG,
+    ...limpos,
+  };
 }
 
 export async function carregarCatalogoPublico(): Promise<{
