@@ -102,17 +102,17 @@ export function Calendario({
   return (
     <section aria-label="Seleção de data e turno" className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-terra">
-          <CalendarDays className="h-5 w-5 text-raiz" aria-hidden="true" />
+        <div className="flex items-center gap-2 text-areia-claro">
+          <CalendarDays className="h-5 w-5 text-fogo" aria-hidden="true" />
           <h3 className="font-display text-xl font-bold capitalize">{tituloMes}</h3>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => mudarMes(-1)}
             disabled={mesAtual}
             aria-label="Ver mês anterior"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-terra/20 bg-areia-claro text-terra transition hover:bg-areia disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-areia/15 bg-terra-fundo text-areia-claro transition hover:border-fogo/50 hover:bg-bordo/30 disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -120,7 +120,7 @@ export function Calendario({
             type="button"
             onClick={() => mudarMes(1)}
             aria-label="Ver próximo mês"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-terra/20 bg-areia-claro text-terra transition hover:bg-areia focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-areia/15 bg-terra-fundo text-areia-claro transition hover:border-fogo/50 hover:bg-bordo/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -132,7 +132,7 @@ export function Calendario({
           <div
             key={dia}
             role="columnheader"
-            className="py-2 text-center text-[11px] font-bold uppercase tracking-wide text-terra/65"
+            className="py-2 text-center text-[11px] font-bold uppercase tracking-wider text-areia/55"
           >
             {dia}
           </div>
@@ -170,12 +170,12 @@ export function Calendario({
                 title={textoStatus}
                 className={[
                   'flex min-h-11 w-full items-center justify-center rounded-xl border text-sm font-semibold transition',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo focus-visible:ring-offset-2 focus-visible:ring-offset-areia',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo focus-visible:ring-offset-2 focus-visible:ring-offset-terra',
                   selecionado
-                    ? 'border-liberdade bg-liberdade text-white shadow-sm'
+                    ? 'border-fogo bg-fogo text-white shadow-md shadow-fogo/25'
                     : habilitado
-                      ? 'border-liberdade/35 bg-areia-claro text-liberdade hover:border-liberdade hover:bg-liberdade/10'
-                      : 'cursor-not-allowed border-terra/10 bg-terra/5 text-terra/30',
+                      ? 'border-liberdade/45 bg-liberdade/15 text-[#8BD7BA] hover:border-liberdade hover:bg-liberdade/25'
+                      : 'cursor-not-allowed border-areia/10 bg-terra-fundo/50 text-areia/25',
                 ].join(' ')}
               >
                 {dia}
@@ -185,25 +185,25 @@ export function Calendario({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium text-terra/70">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-areia/10 pt-3 text-[11px] font-medium text-areia/70">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border border-liberdade bg-liberdade/15" />
+          <span className="h-2.5 w-2.5 rounded-full border border-liberdade/60 bg-liberdade/25" />
           Disponível
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-terra/15" />
+          <span className="h-2.5 w-2.5 rounded-full border border-areia/15 bg-terra-fundo/70" />
           Indisponível
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-liberdade" />
+          <span className="h-2.5 w-2.5 rounded-full bg-fogo" />
           Selecionado
         </span>
       </div>
 
       {dataSelecionada && dataSelecionadaStatus?.disponivel && tipoBloqueio === 'TURNO' && (
-        <div className="rounded-2xl border border-terra/15 bg-areia-claro p-4">
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-terra">
-            <Clock3 className="h-4 w-4 text-raiz" aria-hidden="true" />
+        <div className="rounded-2xl border border-areia/15 bg-terra-fundo p-4">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-areia-claro">
+            <Clock3 className="h-4 w-4 text-fogo" aria-hidden="true" />
             Escolha o período disponível
           </div>
           <div className="flex flex-wrap gap-2">
@@ -222,7 +222,7 @@ export function Calendario({
       )}
 
       {dataSelecionada && dataSelecionadaStatus?.disponivel && tipoBloqueio === 'DIA_INTEIRO' && (
-        <p className="rounded-xl border border-liberdade/20 bg-liberdade/5 px-3 py-2 text-sm font-medium text-liberdade">
+        <p className="rounded-xl border border-liberdade/35 bg-liberdade/15 px-3 py-2 text-sm font-medium text-[#8BD7BA]">
           Dia inteiro (8h) disponível.
         </p>
       )}
