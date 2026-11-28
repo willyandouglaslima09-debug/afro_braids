@@ -30,15 +30,17 @@ function lerLocal<T>(chave: string, fallback: T): T {
 }
 
 function normalizarConfig(dados?: Partial<ConfiguracaoStudio> | null): ConfiguracaoStudio {
-  return {
-    ...INITIAL_CONFIG,
-    ...(dados || {}),
-    whatsapp: dados?.whatsapp || INITIAL_CONFIG.whatsapp || '',
-    chave_pix: dados?.chave_pix || INITIAL_CONFIG.chave_pix || '',
-    tipo_chave_pix: dados?.tipo_chave_pix || INITIAL_CONFIG.tipo_chave_pix || 'TELEFONE',
-    nome_recebedor: dados?.nome_recebedor || INITIAL_CONFIG.nome_recebedor || 'Karleane Bezerra',
-    cidade_recebedor: dados?.cidade_recebedor || INITIAL_CONFIG.cidade_recebedor || 'Miracema do Tocantins',
-  };
+  const resultado: ConfiguracaoStudio = { ...INITIAL_CONFIG };
+  if (!dados) return resultado;
+
+  for (const chave of Object.keys(INITIAL_CONFIG) as Array<keyof ConfiguracaoStudio>) {
+    const valor = dados[chave];
+    if (valor !== null && valor !== undefined) {
+      (resultado as Record<string, unknown>)[chave] = valor;
+    }
+  }
+
+  return resultado;
 }
 
 export async function carregarCatalogoPublico(): Promise<{
