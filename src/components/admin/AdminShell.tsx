@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, Crown, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Crown, ShieldCheck, Sparkles } from 'lucide-react';
 import { AdminBottomNav } from '@/components/admin/AdminBottomNav';
 
 const titulos: Record<string, string> = {
@@ -15,6 +15,7 @@ const titulos: Record<string, string> = {
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [erroLogo, setErroLogo] = useState(false);
   const isLogin = pathname === '/admin/login';
   const titulo = titulos[pathname] || 'Painel de controle';
 
@@ -34,8 +35,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-areia/10 bg-terra-fundo/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link href="/admin" className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-areia/15 bg-bordo p-1.5 shadow-lg shadow-bordo/20">
-              <img src="/logo/logo-simbolo.png" alt="" className="h-full w-full object-contain" />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-fogo/60 bg-bordo shadow-lg shadow-bordo/20">
+              {!erroLogo ? (
+                <img
+                  src="/logo/logo.png"
+                  alt="Logo Karleane Bezerra Braids Afro"
+                  onError={() => setErroLogo(true)}
+                  className="h-full w-full scale-110 object-cover"
+                />
+              ) : (
+                <Sparkles className="h-5 w-5 text-fogo" aria-hidden="true" />
+              )}
             </span>
             <span className="min-w-0">
               <span className="block truncate font-display text-xl font-bold leading-none text-areia-claro sm:text-2xl">Braids Afro</span>
@@ -48,14 +58,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             Ambiente administrativo
           </div>
 
-          <Link
+          <a
             href="/"
             className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-areia/20 px-3.5 text-xs font-semibold text-areia/80 transition hover:border-fogo hover:text-areia focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo sm:px-4"
           >
             <span className="hidden sm:inline">Ver vitrine</span>
             <span className="sm:hidden">Vitrine</span>
             <ArrowUpRight className="h-4 w-4 text-fogo" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
       </header>
 
