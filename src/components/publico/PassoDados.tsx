@@ -79,14 +79,14 @@ export function PassoDados({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       <div>
-        <h3 className="font-display text-2xl font-bold text-terra">Seus dados para reserva</h3>
-        <p className="mt-1 text-sm leading-relaxed text-terra/75">
+        <h3 className="font-display text-2xl font-bold text-areia-claro">Seus dados para reserva</h3>
+        <p className="mt-1 text-sm leading-relaxed text-areia/75">
           Usamos essas informações para organizar seu atendimento, preparar o material e entrar em contato sobre a reserva.
         </p>
       </div>
 
       {erroGeral && (
-        <p role="alert" className="rounded-xl border border-raiz/25 bg-raiz/5 px-3 py-2.5 text-sm font-medium text-raiz">
+        <p role="alert" className="rounded-xl border border-bordo/60 bg-bordo/30 px-3 py-2.5 text-sm font-medium text-areia-claro">
           {erroGeral}
         </p>
       )}
@@ -94,9 +94,9 @@ export function PassoDados({
       <div>
         <label
           htmlFor="campo-nome-cliente"
-          className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-terra"
+          className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-areia-claro"
         >
-          <User aria-hidden="true" className="h-4 w-4 text-raiz" />
+          <User aria-hidden="true" className="h-4 w-4 text-fogo" />
           Nome completo
         </label>
         <input
@@ -110,17 +110,17 @@ export function PassoDados({
           onChange={(event) => setClienteNome(event.target.value)}
           aria-invalid={Boolean(erros.clienteNome)}
           aria-describedby={erros.clienteNome ? 'erro-nome-cliente' : undefined}
-          className="min-h-12 w-full rounded-2xl border border-terra/25 bg-areia-claro px-4 text-sm text-terra outline-none transition placeholder:text-terra/45 focus:border-fogo focus:ring-2 focus:ring-fogo/20"
+          className="min-h-12 w-full rounded-2xl border border-areia/15 bg-terra px-4 text-sm text-areia-claro outline-none transition placeholder:text-areia/40 focus:border-fogo focus:ring-2 focus:ring-fogo/25"
         />
-        {erros.clienteNome && <p id="erro-nome-cliente" className="mt-1.5 text-xs font-semibold text-raiz">{erros.clienteNome}</p>}
+        {erros.clienteNome && <p id="erro-nome-cliente" className="mt-1.5 text-xs font-semibold text-fogo">{erros.clienteNome}</p>}
       </div>
 
       <div>
         <label
           htmlFor="campo-whatsapp-cliente"
-          className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-terra"
+          className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-areia-claro"
         >
-          <Phone aria-hidden="true" className="h-4 w-4 text-raiz" />
+          <Phone aria-hidden="true" className="h-4 w-4 text-fogo" />
           WhatsApp com DDD
         </label>
         <input
@@ -135,18 +135,18 @@ export function PassoDados({
           onChange={(event) => setClienteWhatsapp(event.target.value.replace(/\D/g, '').slice(0, 11))}
           aria-invalid={Boolean(erros.clienteWhatsapp)}
           aria-describedby={erros.clienteWhatsapp ? 'erro-whatsapp-cliente' : 'ajuda-whatsapp-cliente'}
-          className="min-h-12 w-full rounded-2xl border border-terra/25 bg-areia-claro px-4 text-sm text-terra outline-none transition placeholder:text-terra/45 focus:border-fogo focus:ring-2 focus:ring-fogo/20"
+          className="min-h-12 w-full rounded-2xl border border-areia/15 bg-terra px-4 text-sm text-areia-claro outline-none transition placeholder:text-areia/40 focus:border-fogo focus:ring-2 focus:ring-fogo/25"
         />
-        <p id="ajuda-whatsapp-cliente" className="mt-1.5 text-xs text-terra/60">Somente números brasileiros com DDD.</p>
-        {erros.clienteWhatsapp && <p id="erro-whatsapp-cliente" className="mt-1.5 text-xs font-semibold text-raiz">{erros.clienteWhatsapp}</p>}
+        <p id="ajuda-whatsapp-cliente" className="mt-1.5 text-xs text-areia/60">Somente números brasileiros com DDD.</p>
+        {erros.clienteWhatsapp && <p id="erro-whatsapp-cliente" className="mt-1.5 text-xs font-semibold text-fogo">{erros.clienteWhatsapp}</p>}
       </div>
 
       <div>
         <label
           htmlFor="campo-cor-fibra"
-          className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-terra"
+          className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-areia-claro"
         >
-          <Palette aria-hidden="true" className="h-4 w-4 text-raiz" />
+          <Palette aria-hidden="true" className="h-4 w-4 text-fogo" />
           Cor da fibra/cabelo desejada
         </label>
         <input
@@ -159,9 +159,9 @@ export function PassoDados({
           onChange={(event) => setCorFibra(event.target.value)}
           aria-invalid={Boolean(erros.corFibra)}
           aria-describedby={erros.corFibra ? 'erro-cor-fibra' : 'ajuda-cor-fibra'}
-          className="min-h-12 w-full rounded-2xl border border-terra/25 bg-areia-claro px-4 text-sm text-terra outline-none transition placeholder:text-terra/45 focus:border-fogo focus:ring-2 focus:ring-fogo/20"
+          className="min-h-12 w-full rounded-2xl border border-areia/15 bg-terra px-4 text-sm text-areia-claro outline-none transition placeholder:text-areia/40 focus:border-fogo focus:ring-2 focus:ring-fogo/25"
         />
-        <p id="ajuda-cor-fibra" className="mb-2 mt-1.5 text-xs text-terra/60">Sugestões rápidas — você também pode digitar outra cor.</p>
+        <p id="ajuda-cor-fibra" className="mb-2 mt-1.5 text-xs text-areia/60">Sugestões rápidas — você também pode digitar outra cor.</p>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Sugestões de cores de fibra">
           {CORES_FIBRA_SUGESTOES.map((cor) => (
             <Pill key={cor} selected={corFibra === cor} onClick={() => setCorFibra(cor)}>
@@ -169,10 +169,10 @@ export function PassoDados({
             </Pill>
           ))}
         </div>
-        {erros.corFibra && <p id="erro-cor-fibra" className="mt-1.5 text-xs font-semibold text-raiz">{erros.corFibra}</p>}
+        {erros.corFibra && <p id="erro-cor-fibra" className="mt-1.5 text-xs font-semibold text-fogo">{erros.corFibra}</p>}
       </div>
 
-      <div className="rounded-2xl border border-terra/15 bg-areia-claro p-4">
+      <div className="rounded-2xl border border-areia/15 bg-terra p-4">
         <label htmlFor="consentimento-lgpd" className="flex cursor-pointer items-start gap-3">
           <input
             id="consentimento-lgpd"
@@ -181,22 +181,22 @@ export function PassoDados({
             onChange={(event) => setConsentimentoLgpd(event.target.checked)}
             aria-invalid={Boolean(erros.consentimentoLgpd)}
             aria-describedby={erros.consentimentoLgpd ? 'erro-consentimento-lgpd' : 'texto-consentimento-lgpd'}
-            className="mt-0.5 h-5 w-5 shrink-0 rounded border-terra/40 accent-liberdade focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo focus-visible:ring-offset-2"
+            className="mt-0.5 h-5 w-5 shrink-0 rounded border-areia/30 accent-liberdade focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fogo focus-visible:ring-offset-2 focus-visible:ring-offset-terra"
           />
-          <span className="text-sm leading-relaxed text-terra">
+          <span className="text-sm leading-relaxed text-areia-claro">
             <span className="flex items-center gap-1.5 font-bold">
-              <ShieldCheck className="h-4 w-4 text-liberdade" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-[#8BD7BA]" aria-hidden="true" />
               Consentimento para uso dos dados
             </span>
-            <span id="texto-consentimento-lgpd" className="mt-1 block text-xs text-terra/75">
+            <span id="texto-consentimento-lgpd" className="mt-1 block text-xs text-areia/75">
               Autorizo o uso do meu nome e WhatsApp para registrar este pré-agendamento, preparar o material e tratar do atendimento.
             </span>
           </span>
         </label>
-        {erros.consentimentoLgpd && <p id="erro-consentimento-lgpd" className="mt-2 text-xs font-semibold text-raiz">{erros.consentimentoLgpd}</p>}
+        {erros.consentimentoLgpd && <p id="erro-consentimento-lgpd" className="mt-2 text-xs font-semibold text-fogo">{erros.consentimentoLgpd}</p>}
       </div>
 
-      <div className="flex flex-col-reverse gap-2 border-t border-terra/10 pt-4 sm:flex-row sm:justify-between">
+      <div className="flex flex-col-reverse gap-2 border-t border-areia/10 pt-4 sm:flex-row sm:justify-between">
         <Button type="button" variant="outline" onClick={onVoltar} leftIcon={<ArrowLeft className="h-4 w-4" />}>
           Voltar ao calendário
         </Button>
