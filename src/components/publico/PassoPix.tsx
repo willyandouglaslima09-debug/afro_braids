@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
-import { CalendarDays, Check, ClipboardCopy, Clock3, MessageCircle, Palette, UserRound } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Check, ClipboardCopy, Clock3, Download, MessageCircle, Palette, UserRound } from 'lucide-react';
 import type { ConfiguracaoStudio, Servico, Turno } from '@/types';
 import { calcularSinal, formatarBRL } from '@/lib/dinheiro';
 import { formatarDataBR } from '@/lib/datas';
 import { gerarLinkComprovanteCliente } from '@/lib/whatsapp';
+import { baixarArquivoICS, gerarUrlGoogleCalendar, type DadosEventoAgenda } from '@/lib/calendario';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 
@@ -42,6 +43,21 @@ export function PassoPix({
   const chavePixSegura = String(config?.chave_pix || '').trim();
   const tipoChaveSeguro = String(config?.tipo_chave_pix || 'Não informado').trim();
   const whatsappSeguro = String(config?.whatsapp_contato || '').trim();
+
+  const dadosEventoAgenda = useMemo<DadosEventoAgenda>(
+    () => ({
+      titulo: `Tranças: ${servico.nome} (${servico.variacao}) — Karleane Bezerra`,
+      descricao: `Atendimento de ${servico.nome} (${servico.variacao})\nCliente: ${clienteNome}\nCor da fibra: ${corFibra}\nPeríodo: ${LABEL_TURNO[turno]}\nValor total: ${formatarBRL(valorTotal)} (Sinal: ${formatarBRL(valorSinal)})\n\nLembre-se de vir com o cabelo lavado e seco.`,
+      data: dataISO,
+      turno,
+    }),
+    [servico.nome, servico.variacao, clienteNome, corFibra, turno, valorTotal, valorSinal, dataISO]
+  );
+
+  const urlGoogleCalendar = useMemo(
+    () => gerarUrlGoogleCalendar(dadosEventoAgenda),
+    [dadosEventoAgenda]
+  );
 
   const linkWhatsApp = useMemo(() => {
     try {
@@ -109,6 +125,11 @@ export function PassoPix({
     if (janela) janela.opener = null;
   }
 
+  function handleAbrirGoogleCalendar() {
+    const janela = window.open(urlGoogleCalendar, '_blank', 'noopener,noreferrer');
+    if (janela) janela.opener = null;
+  }
+
   return (
     <section className="space-y-5" aria-labelledby="titulo-passo-pix">
       <div>
@@ -165,6 +186,34 @@ export function PassoPix({
           <div className="rounded-xl bg-areia-claro p-3 text-raiz">
             <span className="block text-[11px] font-bold uppercase tracking-wide">Sinal de 50%</span>
             <strong className="mt-0.5 block text-2xl">{formatarBRL(valorSinal)}</strong>
+          </div>
+        </div>
+
+        <div className="mt-4 border-t border-areia-claro/20 pt-4">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-areia-claro/75">
+            Salvar lembrete na sua agenda
+          </p>
+          <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              fullWidth
+              leftIcon={<CalendarPlus className="h-4 w-4" aria-hidden="true" />}
+              onClick={handleAbrirGoogleCalendar}
+            >
+              Google Agenda (Android / Web)
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              fullWidth
+              leftIcon={<Download className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => baixarArquivoICS(dadosEventoAgenda)}
+            >
+              Apple iOS / Outlook (.ics)
+            </Button>
           </div>
         </div>
       </div>
