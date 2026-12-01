@@ -197,7 +197,7 @@ export function PassoPix({
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size="md"
               fullWidth
               leftIcon={<CalendarPlus className="h-4 w-4" aria-hidden="true" />}
               onClick={handleAbrirGoogleCalendar}
@@ -207,7 +207,7 @@ export function PassoPix({
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size="md"
               fullWidth
               leftIcon={<Download className="h-4 w-4" aria-hidden="true" />}
               onClick={() => baixarArquivoICS(dadosEventoAgenda)}
