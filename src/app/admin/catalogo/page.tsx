@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Save, SlidersHorizontal } from 'lucide-react';
 import type { ConfiguracaoStudio, Servico } from '@/types';
-import { carregarPainelAdmin, salvarConfiguracaoStudio, salvarServico, enviarFotoServico, type PainelAdminData } from '@/lib/repositorio-admin';
+import { carregarPainelAdmin, salvarConfiguracaoStudio, salvarServico, removerServico, enviarFotoServico, type PainelAdminData } from '@/lib/repositorio-admin';
 import { Button } from '@/components/ui/Button';
 import { ServicoRow } from '@/components/admin/ServicoRow';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
@@ -53,6 +53,17 @@ export default function CatalogoAdminPage() {
       setToast({ open: true, message: 'Serviço atualizado.', type: 'success' });
     } catch (error) {
       setToast({ open: true, message: error instanceof Error ? error.message : 'Não foi possível salvar o serviço.', type: 'error' });
+    } finally { setAcaoId(null); }
+  }
+
+  async function excluirServico(id: string) {
+    setAcaoId(id);
+    try {
+      await removerServico(id);
+      setServicos((atuais) => atuais.filter((servico) => servico.id !== id));
+      setToast({ open: true, message: 'Modelo removido do catálogo.', type: 'success' });
+    } catch (error) {
+      setToast({ open: true, message: error instanceof Error ? error.message : 'Não foi possível excluir o serviço.', type: 'error' });
     } finally { setAcaoId(null); }
   }
 
@@ -111,7 +122,18 @@ export default function CatalogoAdminPage() {
         ) : filtrados.length === 0 ? (
           <p className="mt-5 rounded-3xl border border-dashed border-areia/20 p-5 text-sm text-areia/50">Nenhum serviço nesta categoria.</p>
         ) : (
-          <div className="mt-4 grid gap-3 xl:grid-cols-2">{filtrados.map((servico) => <ServicoRow key={servico.id} servico={servico} carregando={acaoId === servico.id} onSalvar={(alteracoes) => void atualizarServico(servico.id, alteracoes)} onUpload={(arquivo) => void upload(servico.id, arquivo)} />)}</div>
+          <div className="mt-4 grid gap-3 xl:grid-cols-2">
+            {filtrados.map((servico) => (
+              <ServicoRow
+                key={servico.id}
+                servico={servico}
+                carregando={acaoId === servico.id}
+                onSalvar={(alteracoes) => void atualizarServico(servico.id, alteracoes)}
+                onUpload={(arquivo) => void upload(servico.id, arquivo)}
+                onExcluir={() => void excluirServico(servico.id)}
+              />
+            ))}
+          </div>
         )}
       </section>
 
