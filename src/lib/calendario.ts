@@ -1,12 +1,14 @@
+import type { Turno } from '@/types';
+
 export interface DadosEventoAgenda {
   titulo: string;
   descricao: string;
   local?: string;
-  data: string; // formato YYYY-MM-DD
-  turno: 'MANHA' | 'TARDE' | 'DIA_INTEIRO' | string;
+  data: string; // YYYY-MM-DD
+  turno: Turno;
 }
 
-function obterHorariosTurno(data: string, turno: string): { inicio: string; fim: string } {
+function obterHorariosTurno(data: string, turno: Turno): { inicio: string; fim: string } {
   const dataLimpa = data.replace(/-/g, '');
   if (turno === 'MANHA') {
     return { inicio: `${dataLimpa}T080000`, fim: `${dataLimpa}T120000` };
@@ -14,6 +16,7 @@ function obterHorariosTurno(data: string, turno: string): { inicio: string; fim:
   if (turno === 'TARDE') {
     return { inicio: `${dataLimpa}T133000`, fim: `${dataLimpa}T180000` };
   }
+  // INTEGRAL
   return { inicio: `${dataLimpa}T080000`, fim: `${dataLimpa}T180000` };
 }
 
