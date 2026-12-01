@@ -18,8 +18,31 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: 'Karleane Bezerra Braids Afro • Palmas/TO',
+  metadataBase: new URL('https://afrobraids-green.vercel.app'),
+  title: 'Karleane Bezerra Braids Afro • MIRACEMA/TO',
   description: 'Tranças que valorizam sua beleza e sua história.',
+  openGraph: {
+    title: 'Karleane Bezerra Braids Afro • MIRACEMA/TO',
+    description: 'Tranças que valorizam sua beleza e sua história.',
+    url: 'https://afrobraids-green.vercel.app',
+    siteName: 'Karleane Bezerra Braids Afro',
+    images: [
+      {
+        url: '/capa-link.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Karleane Bezerra Braids Afro • MIRACEMA/TO',
+      },
+    ],
+    locale: 'pt_BR',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Karleane Bezerra Braids Afro • Palmas/TO',
+    description: 'Tranças que valorizam sua beleza e sua história.',
+    images: ['/capa-link.jpg'],
+  },
 };
 
 export default function RootLayout({
