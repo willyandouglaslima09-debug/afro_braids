@@ -74,6 +74,17 @@ export async function atualizarAgendamento(id: string, alteracoes: Partial<Pick<
   gravarLocal(LS_KEY_AGENDAMENTOS, atuais.map((item) => item.id === id ? { ...item, ...alteracoes } : item));
 }
 
+export async function removerAgendamento(id: string): Promise<void> {
+  const supabase = createClient();
+  if (supabase) {
+    const { error } = await supabase.from('agendamentos').delete().eq('id', id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const atuais = lerLocal(LS_KEY_AGENDAMENTOS, SEED_AGENDAMENTOS_DEMO);
+  gravarLocal(LS_KEY_AGENDAMENTOS, atuais.filter((item) => item.id !== id));
+}
+
 export async function criarBloqueioAgenda(novo: Omit<BloqueioAgenda, 'id'>): Promise<void> {
   const supabase = createClient();
   if (supabase) {
